@@ -22,17 +22,31 @@
     "step": {
       "init": {
         "title": "TireMoni HA options",
-        "description": "Configure when readings should be considered stale.",
+        "description": "Assign sensor numbers to axles and select the existing limit helpers. Pressure limits use bar and the temperature limit uses degrees Celsius.",
         "data": {
-          "max_data_age_minutes": "Maximum reading age in minutes"
+          "max_data_age_minutes": "Maximum reading age in minutes",
+          "front_axle_sensors": "Front axle sensor numbers",
+          "rear_axle_sensors": "Rear axle sensor numbers",
+          "front_min_pressure": "Front axle minimum pressure helper (bar)",
+          "front_max_pressure": "Front axle maximum pressure helper (bar)",
+          "rear_min_pressure": "Rear axle minimum pressure helper (bar)",
+          "rear_max_pressure": "Rear axle maximum pressure helper (bar)",
+          "max_temperature": "Global maximum tyre temperature helper (C)"
         }
       }
+    },
+    "error": {
+      "duplicate_axle_assignment": "Each sensor can only belong to one axle.",
+      "no_sensors_selected": "Select at least one tyre sensor."
     }
   },
   "entity": {
     "binary_sensor": {
       "data_current": {
         "name": "Data current"
+      },
+      "tyre_warning": {
+        "name": "Tyre warning"
       }
     },
     "sensor": {

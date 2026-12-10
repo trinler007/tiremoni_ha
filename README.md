@@ -6,7 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # TireMoni HA
 
 Author: Markus Trinler
-Version: 0.6.0
+Version: 0.7.0
 
 Custom Home Assistant integration for TireMoni / TireDog / TyreDog
 RF-to-Bluetooth tyre monitoring gateways.
@@ -30,6 +30,8 @@ This repository contains a native Home Assistant custom integration with:
   gateway RSSI
 - A `Data current` binary sensor that turns off when known tyre readings are
   older than the configured freshness limit
+- A `Tyre warning` binary sensor using axle-specific pressure limits and a
+  global temperature limit from existing Home Assistant helpers
 - A protocol parser module that is intentionally isolated from Home Assistant
   imports
 - Parser tests for frame decoding and notification-fragment reassembly
@@ -105,6 +107,51 @@ Change the limit through:
 The entity attributes include the configured limit, known sensor count, stale
 sensor ids, oldest reading age and per-sensor last-seen timestamps.
 
+## Tyre Warning / Reifenwarnung
+
+Each gateway has a **Tyre warning** binary sensor (**Reifenwarnung** in German),
+with device class `problem`. No additional automation or MQTT service is needed
+to calculate the warning. It turns on if any tyre has pressure below its axle's
+minimum, pressure above its axle's maximum, or temperature above the global
+maximum. Values exactly equal to a limit do not trigger a warning.
+
+The default assignment is **front axle: sensors 1 and 2**, **rear axle: sensors
+3 and 4**. Change the sensor assignment and selected helper entities through:
+
+`Settings -> Devices & services -> TireMoni HA -> Configure`
+
+Every discovered tyre should be assigned to exactly one axle. Multiple sensors
+per axle are supported, including additional rear tyres. The integration uses
+these existing helpers by default; it does not create or change their values:
+
+| Limit | Helper | Unit |
+| --- | --- | --- |
+| Front axle minimum pressure | `input_number.min_reifendruck_vorderachse` | bar |
+| Front axle maximum pressure | `input_number.max_reifendruck_vorderachse` | bar |
+| Rear axle minimum pressure | `input_number.min_reifendruck_hinterachse` | bar |
+| Rear axle maximum pressure | `input_number.max_reifendruck_hinterachse` | bar |
+| Maximum temperature, all tyres | `input_number.max_reifentemperatur` | Celsius |
+
+Changing a helper recalculates the warning immediately, without waiting for
+the next Bluetooth poll. Changing Home Assistant's display unit for a pressure
+sensor does not change the required helper unit: pressure limits remain in bar.
+
+The sensor returns **off** only when all expected tyres have complete, fresh
+readings within valid limits. Missing/unavailable helpers, an inverted pressure
+range, missing readings, or unassigned tyres result in **unknown** if no known
+violation is present. Freshness uses the existing maximum reading age setting.
+A violation in the last known readings takes priority over incomplete data,
+so stale out-of-range readings still report **on**. If no violation can be
+established but the assessment is incomplete, the state is **unknown** rather
+than **off**. Continue using **Data current** to monitor reception separately.
+
+Attributes include `warning_sensors`, a `violations` list with sensor ID, axle,
+reason (`pressure_low`, `pressure_high`, `temperature_high`), measured value,
+limit and unit, plus `evaluation_issues`, the selected helper IDs and limits.
+Use the warning entity's `on` state as the trigger for any desired notification
+automation; its entity ID depends on the gateway name and Home Assistant's
+language and can be found on the gateway device page.
+
 ## Icon
 
 Home Assistant 2026.3 and newer can load local brand images for custom
@@ -143,7 +190,7 @@ Get-ChildItem -Path custom_components\tiremoni_ble -Filter *.py | ForEach-Object
 The **Validate HACS** GitHub Actions workflow checks HACS compatibility on
 pushes and pull requests. For a release, update the minor version consistently
 in `manifest.json`, `const.py` and this README, then publish a GitHub release
-whose tag matches the integration version (for example, `v0.6.0`). HACS
+whose tag matches the integration version (for example, `v0.7.0`). HACS
 downloads the integration directory directly; no separate ZIP asset is needed.
 
 ## Copyright and license

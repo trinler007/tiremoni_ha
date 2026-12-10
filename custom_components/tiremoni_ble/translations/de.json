@@ -22,17 +22,31 @@
     "step": {
       "init": {
         "title": "TireMoni HA Optionen",
-        "description": "Lege fest, ab wann Messwerte als veraltet gelten.",
+        "description": "Ordne die Sensornummern den Achsen zu und waehle die vorhandenen Grenzwert-Helfer. Druckgrenzen gelten in bar, die Temperaturgrenze in Grad Celsius.",
         "data": {
-          "max_data_age_minutes": "Maximales Messwertalter in Minuten"
+          "max_data_age_minutes": "Maximales Messwertalter in Minuten",
+          "front_axle_sensors": "Sensornummern der Vorderachse",
+          "rear_axle_sensors": "Sensornummern der Hinterachse",
+          "front_min_pressure": "Helfer: minimaler Reifendruck Vorderachse (bar)",
+          "front_max_pressure": "Helfer: maximaler Reifendruck Vorderachse (bar)",
+          "rear_min_pressure": "Helfer: minimaler Reifendruck Hinterachse (bar)",
+          "rear_max_pressure": "Helfer: maximaler Reifendruck Hinterachse (bar)",
+          "max_temperature": "Helfer: maximale Reifentemperatur (Grad C)"
         }
       }
+    },
+    "error": {
+      "duplicate_axle_assignment": "Ein Sensor darf nur einer Achse zugeordnet sein.",
+      "no_sensors_selected": "Waehle mindestens einen Reifensensor aus."
     }
   },
   "entity": {
     "binary_sensor": {
       "data_current": {
         "name": "Daten aktuell"
+      },
+      "tyre_warning": {
+        "name": "Reifenwarnung"
       }
     },
     "sensor": {

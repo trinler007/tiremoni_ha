@@ -1,0 +1,61 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "TireMoni HA",
+        "description": "Select the TireMoni / TireDog / TyreDog BLE gateway. If no gateway is listed, enter its Bluetooth address manually.",
+        "data": {
+          "address": "Bluetooth address"
+        }
+      },
+      "bluetooth_confirm": {
+        "title": "TireMoni HA",
+        "description": "Set up {name}?"
+      }
+    },
+    "abort": {
+      "already_configured": "This gateway is already configured.",
+      "not_supported": "This Bluetooth device does not look like a TireMoni / TireDog / TyreDog gateway."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "TireMoni HA options",
+        "description": "Assign sensor numbers to axles and select the existing limit helpers. Pressure limits use bar and the temperature limit uses degrees Celsius.",
+        "data": {
+          "max_data_age_minutes": "Maximum reading age in minutes",
+          "front_axle_sensors": "Front axle sensor numbers",
+          "rear_axle_sensors": "Rear axle sensor numbers",
+          "front_min_pressure": "Front axle minimum pressure helper (bar)",
+          "front_max_pressure": "Front axle maximum pressure helper (bar)",
+          "rear_min_pressure": "Rear axle minimum pressure helper (bar)",
+          "rear_max_pressure": "Rear axle maximum pressure helper (bar)",
+          "max_temperature": "Global maximum tyre temperature helper (C)"
+        }
+      }
+    },
+    "error": {
+      "duplicate_axle_assignment": "Each sensor can only belong to one axle.",
+      "no_sensors_selected": "Select at least one tyre sensor."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "data_current": {
+        "name": "Data current"
+      },
+      "tyre_warning": {
+        "name": "Tyre warning"
+      }
+    },
+    "sensor": {
+      "gateway_rssi": {
+        "name": "Gateway RSSI"
+      },
+      "status": {
+        "name": "Status"
+      }
+    }
+  }
+}

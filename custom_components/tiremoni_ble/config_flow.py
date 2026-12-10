@@ -21,8 +21,24 @@ from homeassistant.config_entries import (
 )
 from homeassistant.const import CONF_ADDRESS
 from homeassistant.core import callback
+from homeassistant.helpers.selector import (
+    EntitySelector,
+    EntitySelectorConfig,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+)
 
-from .const import CONF_MAX_DATA_AGE_MINUTES, DEFAULT_MAX_DATA_AGE_MINUTES, DOMAIN
+from .const import (
+    CONF_FRONT_AXLE_SENSORS,
+    CONF_MAX_DATA_AGE_MINUTES,
+    CONF_REAR_AXLE_SENSORS,
+    DEFAULT_FRONT_AXLE_SENSORS,
+    DEFAULT_MAX_DATA_AGE_MINUTES,
+    DEFAULT_REAR_AXLE_SENSORS,
+    DOMAIN,
+    WARNING_LIMIT_ENTITIES,
+)
 from .parser import is_likely_tiremoni_service_info
 
 OPTIONS_SCHEMA = vol.Schema(
@@ -30,7 +46,29 @@ OPTIONS_SCHEMA = vol.Schema(
         vol.Required(
             CONF_MAX_DATA_AGE_MINUTES,
             default=DEFAULT_MAX_DATA_AGE_MINUTES,
-        ): vol.All(vol.Coerce(int), vol.Range(min=1, max=1440))
+        ): vol.All(vol.Coerce(int), vol.Range(min=1, max=1440)),
+        **{
+            vol.Required(key, default=list(default)): SelectSelector(
+                SelectSelectorConfig(
+                    options=[
+                        {"value": str(number), "label": f"Sensor {number}"}
+                        for number in range(1, 17)
+                    ],
+                    multiple=True,
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
+            )
+            for key, default in (
+                (CONF_FRONT_AXLE_SENSORS, DEFAULT_FRONT_AXLE_SENSORS),
+                (CONF_REAR_AXLE_SENSORS, DEFAULT_REAR_AXLE_SENSORS),
+            )
+        },
+        **{
+            vol.Required(key, default=entity_id): EntitySelector(
+                EntitySelectorConfig(domain="input_number")
+            )
+            for key, entity_id in WARNING_LIMIT_ENTITIES.items()
+        },
     }
 )
 
@@ -151,13 +189,22 @@ class TireMoniOptionsFlowHandler(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Manage TireMoni BLE options."""
+        errors: dict[str, str] = {}
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
+            front = set(user_input[CONF_FRONT_AXLE_SENSORS])
+            rear = set(user_input[CONF_REAR_AXLE_SENSORS])
+            if front & rear:
+                errors["base"] = "duplicate_axle_assignment"
+            elif not front and not rear:
+                errors["base"] = "no_sensors_selected"
+            else:
+                return self.async_create_entry(data=user_input)
 
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(
                 OPTIONS_SCHEMA,
-                self.config_entry.options,
+                user_input if user_input is not None else self.config_entry.options,
             ),
+            errors=errors,
         )
